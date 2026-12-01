@@ -64,7 +64,7 @@ export function useTimer(timerId: number) {
   }
 
   function resetTimer() {
-    entry.value.currentTime = DEFAULT_DURATION
+    entry.value.currentTime = entry.value.duration ?? DEFAULT_DURATION
     entry.value.isAlarming = false
   }
 

@@ -31,6 +31,14 @@ describe('useTimerList', () => {
     expect(list.timers.value[1].name).toBe('')
   })
 
+  it('addTimer accepts a custom duration and name', () => {
+    list.addTimer({ duration: 90 * 60, name: 'Rodada 1' })
+    const added = list.timers.value[1]
+    expect(added.currentTime).toBe(5400)
+    expect(added.duration).toBe(5400)
+    expect(added.name).toBe('Rodada 1')
+  })
+
   it('addTimer cycles palette back to index 0 after 6 entries', () => {
     for (let i = 0; i < 6; i++) list.addTimer()
     expect(list.timers.value[6].palette).toEqual(colorPalettes[0])

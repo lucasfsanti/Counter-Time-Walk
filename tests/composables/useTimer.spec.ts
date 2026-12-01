@@ -12,7 +12,7 @@ vi.mock('../../app/composables/useSound', () => ({
 }))
 
 import { useTimer } from '../../app/composables/useTimer'
-import { _resetForTesting } from '../../app/composables/useTimerList'
+import { _resetForTesting, useTimerList } from '../../app/composables/useTimerList'
 
 describe('useTimer', () => {
   let scope: ReturnType<typeof effectScope>
@@ -147,5 +147,14 @@ describe('useTimer', () => {
     expect(timer.name.value).toBe('')
     timer.name.value = 'Pomodoro'
     expect(timer.name.value).toBe('Pomodoro')
+  })
+
+  it('resetTimer restores the per-timer duration when one is set', () => {
+    const { timers } = useTimerList()
+    timers.value[0].duration = 80 * 60
+    timer.currentTime.value = 12
+    timer.resetTimer()
+    expect(timer.currentTime.value).toBe(4800)
+    expect(timer.minutes.value).toBe('80')
   })
 })
