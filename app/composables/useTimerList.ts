@@ -16,6 +16,13 @@ interface TimerEntry {
   interval: ReturnType<typeof setInterval> | null
   isAlarming: boolean
   name: string
+  /** Duração (s) usada pelo reset. Permite que apps que usam o Time Walk como layer definam o tempo da rodada. */
+  duration?: number
+}
+
+export interface AddTimerOptions {
+  duration?: number
+  name?: string
 }
 
 let nextId = 1
@@ -25,14 +32,16 @@ const timers = ref<TimerEntry[]>([
 ])
 
 export function useTimerList() {
-  function addTimer() {
+  function addTimer(options: AddTimerOptions = {}) {
+    const duration = options.duration ?? DEFAULT_DURATION
     timers.value.push({
       timerId: nextId,
       palette: getColorPalette(nextId),
-      currentTime: DEFAULT_DURATION,
+      currentTime: duration,
       interval: null,
       isAlarming: false,
-      name: '',
+      name: options.name ?? '',
+      duration,
     })
     nextId++
   }
