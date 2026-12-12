@@ -1,6 +1,13 @@
 # Counter-Time-Walk
 Countdown Timer made for tracking TCG round times. Made for Counter Game House.
 
+## Publicação
+
+O GitHub Actions publica no GitHub Pages a cada push na `master`. Sem a variável do repositório
+`PAGES_BASE_URL`, o site fica em `lucasfsanti.github.io/Counter-Time-Walk/`. Com `PAGES_BASE_URL` = `/` e o
+domínio `timer.countergamehouse.com.br` em Settings → Pages, ele é gerado para a raiz do domínio. O passo a
+passo da troca (DNS, ordem) está em `docs/DOMINIO.md` do pareador-commander.
+
 # Nuxt Minimal Starter
 
 Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.

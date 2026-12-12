@@ -16,7 +16,12 @@ jobs:
           node-version: "20"
       # Pick your own package manager and build script
       - run: npm install
-      - run: NUXT_APP_BASE_URL=/Counter-Time-Walk/ npx nuxt build --preset github_pages
+      # Caminho do site: sem a variável PAGES_BASE_URL, /Counter-Time-Walk/
+      # (lucasfsanti.github.io/Counter-Time-Walk/). Com domínio próprio na raiz
+      # (timer.countergamehouse.com.br), a variável vale "/".
+      - run: npx nuxt build --preset github_pages
+        env:
+          NUXT_APP_BASE_URL: ${{ vars.PAGES_BASE_URL || '/Counter-Time-Walk/' }}
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
