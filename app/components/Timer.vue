@@ -123,6 +123,8 @@ function deleteTimer() {
     line-height: 1;
     letter-spacing: .01em;
     font-variant-numeric: tabular-nums;
+    /* No Anton só o "1" é mais estreito: a largura mínima de "00:00" evita que o bloco mude de tamanho a cada segundo. */
+    min-width: 2.3em;
     text-align: center;
     color: var(--ui-text);
     margin: 4px 0 18px;
