@@ -12,12 +12,23 @@ export default defineNuxtConfig({
     '@nuxt/fonts',
   ],
 
-  ui: {
-    // fonts: false
+  // Tema único, como no Pareador Commander e nas Ligas da Counter (sem alternar claro/escuro).
+  colorMode: { preference: 'light', fallback: 'light', storageKey: 'time-walk-color-mode' },
+
+  // As fontes (Anton, Jost, Montserrat) vêm do npm via @fontsource e entram no
+  // build; nenhum provedor externo é consultado (o timer precisa rodar offline).
+  fonts: {
+    providers: { google: false, googleicons: false, bunny: false, fontshare: false, fontsource: false, adobe: false },
   },
 
-  colorMode: {
-    preference: 'dark',
+  // Empacota os ícones no build para funcionar sem internet no local do evento.
+  icon: {
+    clientBundle: {
+      scan: true,
+      sizeLimitKb: 256,
+      // Ícones internos do Nuxt UI (não aparecem no código do app).
+      icons: ['lucide:x', 'lucide:loader-circle'],
+    },
   },
   runtimeConfig: {
     public: {

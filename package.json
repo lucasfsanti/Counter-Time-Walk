@@ -12,6 +12,9 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/jost": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
     "@nuxt/eslint": "^1.12.1",
     "@nuxt/fonts": "^0.12.1",
     "@nuxt/hints": "^1.0.0-alpha.5",
@@ -24,6 +27,9 @@
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
+    "@iconify-json/ic": "^1.2.4",
+    "@iconify-json/lucide": "^1.2.166",
+    "@iconify-json/material-symbols": "^1.2.103",
     "@vue/test-utils": "^2.4.11",
     "happy-dom": "^20.11.0",
     "unplugin-auto-import": "^21.0.0",
