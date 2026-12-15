@@ -21,6 +21,26 @@ export default defineNuxtConfig({
   // Tema claro único (vem do layer de identidade); só a chave do navegador é do Time Walk.
   colorMode: { storageKey: 'time-walk-color-mode' },
 
+  // Ícones do timer, empacotados no build para funcionar sem internet. Ficam
+  // listados porque, quando o Time Walk vem do npm, o scan do app não olha
+  // dentro do node_modules. Ícone novo no Time Walk entra aqui também.
+  icon: {
+    clientBundle: {
+      icons: [
+        'ic:round-add',
+        'ic:round-delete',
+        'ic:round-keyboard',
+        'ic:round-minus',
+        'ic:round-picture-in-picture-alt',
+        'ic:round-play-arrow',
+        'ic:round-replay',
+        'ic:round-volume-off',
+        'ic:round-volume-up',
+        'material-symbols:pause-rounded',
+      ],
+    },
+  },
+
   runtimeConfig: {
     public: {
       version: pkg.version,
