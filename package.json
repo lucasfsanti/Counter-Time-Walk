@@ -1,5 +1,5 @@
 {
-  "name": "counter-time-walk",
+  "name": "@countergamehouse/time-walk",
   "version": "0.0.1",
   "type": "module",
   "private": true,
@@ -9,30 +9,48 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "test": "vitest",
-    "postinstall": "nuxt prepare"
+    "postinstall": "node -e \"if(!process.cwd().includes('node_modules'))require('child_process').execSync('nuxt prepare',{stdio:'inherit'})\""
   },
-  "dependencies": {
-    "@fontsource/anton": "^5.3.1",
-    "@fontsource/jost": "^5.3.1",
-    "@fontsource/montserrat": "^5.3.1",
+  "main": "./nuxt.config.ts",
+  "files": [
+    "app",
+    "public",
+    "nuxt.config.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "@countergamehouse/components": "^0.1.0",
+    "@iconify-json/ic": "^1.2.4",
+    "@iconify-json/lucide": "^1.2.166",
+    "@iconify-json/material-symbols": "^1.2.103",
     "@nuxt/eslint": "^1.12.1",
     "@nuxt/fonts": "^0.12.1",
     "@nuxt/hints": "^1.0.0-alpha.5",
     "@nuxt/image": "^2.0.0",
     "@nuxt/ui": "^4.3.0",
-    "eslint": "^9.39.2",
     "nuxt": "^4.2.2",
-    "typescript": "^5.9.3",
     "vue": "^3.5.26",
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
+    "@countergamehouse/components": "git+https://github.com/lucasfsanti/counter-components.git#v0.1.0",
     "@iconify-json/ic": "^1.2.4",
     "@iconify-json/lucide": "^1.2.166",
     "@iconify-json/material-symbols": "^1.2.103",
+    "@nuxt/eslint": "^1.12.1",
+    "@nuxt/fonts": "^0.12.1",
+    "@nuxt/hints": "^1.0.0-alpha.5",
+    "@nuxt/image": "^2.0.0",
+    "@nuxt/ui": "^4.3.0",
     "@vue/test-utils": "^2.4.11",
+    "eslint": "^9.39.2",
     "happy-dom": "^20.11.0",
+    "nuxt": "^4.2.2",
+    "typescript": "^5.9.3",
     "unplugin-auto-import": "^21.0.0",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "vue": "^3.5.26",
+    "vue-router": "^4.6.4"
   }
 }

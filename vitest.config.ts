@@ -23,5 +23,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.spec.ts'],
+    // O layer de identidade vem em TypeScript e com imagens: o Vitest precisa transformar.
+    server: { deps: { inline: [/@countergamehouse\//] } },
   },
 })
