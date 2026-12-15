@@ -1,4 +1,8 @@
 # https://github.com/actions/deploy-pages#usage
+# A cada push na master: publica o site e, se o deploy der certo, cria a tag
+# vX.Y.Z e a release do GitHub (notas geradas a partir dos PRs). O rodapé do
+# site mostra essa mesma versão (APP_VERSION). A regra do número está em
+# .github/scripts/proxima-versao.sh.
 name: Deploy to GitHub Pages
 on:
   workflow_dispatch:
@@ -8,15 +12,28 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.versao.outputs.tag }}
+      existe: ${{ steps.versao.outputs.existe }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - run: corepack enable
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Versão
+        id: versao
+        run: |
+          tag=$(bash .github/scripts/proxima-versao.sh)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then echo "existe=1" >> "$GITHUB_OUTPUT"; fi
       # Pick your own package manager and build script
       - run: npm install
       - run: NUXT_APP_BASE_URL=/Counter-Time-Walk/ npx nuxt build --preset github_pages
+        env:
+          APP_VERSION: ${{ steps.versao.outputs.tag }}
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -39,3 +56,19 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+  # Tag e release da versão publicada
+  release:
+    needs: [build, deploy]
+    if: github.ref == 'refs/heads/master' && needs.build.outputs.existe != '1'
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Criar a tag e a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes

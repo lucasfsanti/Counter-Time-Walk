@@ -131,7 +131,8 @@ e os módulos do Nuxt são `peerDependencies`: quem usa o Time Walk instala uma 
 
 ## Versões
 
-A cada merge na `master`, a Action `Release` (`.github/workflows/release.yml`) cria a tag `vX.Y.Z` e a release do
-GitHub, com as notas dos PRs. A versão é a do `package.json` quando ela for maior que a última tag; senão, a última
-tag com o último número + 1 (ex.: `v0.3.0` → `v0.3.1`). Para uma versão com novidade (número do meio), troque a
-`version` do `package.json` no próprio PR. Os apps passam a usar a versão nova trocando o `#vX.Y.Z` no `package.json`.
+A cada merge na `master`, o deploy (`.github/workflows/nuxtjs.yml`) publica o site e, se der certo, cria a tag
+`vX.Y.Z` e a release do GitHub, com as notas dos PRs. O rodapé do site mostra essa mesma versão. A versão é a do
+`package.json` quando ela for maior que a última tag; senão, a última tag com o último número + 1 (ex.: `v0.2.0` →
+`v0.2.1`). Para uma versão com novidade (número do meio), troque a `version` do `package.json` no próprio PR. Os
+pareadores passam a usar a versão nova trocando o `#vX.Y.Z` no `package.json`.
