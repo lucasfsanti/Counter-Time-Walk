@@ -12,7 +12,7 @@ vi.mock('../../app/composables/useSound', () => ({
 }))
 
 import { useTimer } from '../../app/composables/useTimer'
-import { _resetForTesting, useTimerList } from '../../app/composables/useTimerList'
+import { _resetForTesting, startEntry, useTimerList } from '../../app/composables/useTimerList'
 
 describe('useTimer', () => {
   let scope: ReturnType<typeof effectScope>
@@ -156,5 +156,81 @@ describe('useTimer', () => {
     timer.resetTimer()
     expect(timer.currentTime.value).toBe(4800)
     expect(timer.minutes.value).toBe('80')
+  })
+})
+
+describe('useTimer pelo horário de término', () => {
+  let scope: ReturnType<typeof effectScope>
+  let timer: ReturnType<typeof useTimer>
+
+  beforeEach(() => {
+    _resetForTesting()
+    soundMock.playAlarm.mockClear()
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-15T12:00:00Z'))
+    scope = effectScope()
+    scope.run(() => {
+      timer = useTimer(0)
+    })
+  })
+
+  afterEach(() => {
+    scope.stop()
+    vi.useRealTimers()
+  })
+
+  it('guarda o horário de término ao iniciar e limpa ao pausar', () => {
+    timer.startTimer()
+    expect(timer.endsAt.value).toBe(Date.now() + 3000 * 1000)
+    timer.stopTimer()
+    expect(timer.endsAt.value).toBeNull()
+  })
+
+  it('não atrasa quando o navegador segura o relógio da aba', () => {
+    timer.startTimer()
+    // Aba em segundo plano: 10 minutos passam sem nenhum disparo do intervalo.
+    vi.setSystemTime(Date.now() + 10 * 60 * 1000)
+    vi.advanceTimersByTime(250)
+    expect(timer.currentTime.value).toBe(3000 - 600)
+  })
+
+  it('pausar e continuar mantém o que faltava', () => {
+    timer.startTimer()
+    vi.advanceTimersByTime(5000)
+    timer.stopTimer()
+    expect(timer.currentTime.value).toBe(2995)
+    vi.advanceTimersByTime(60_000)
+    expect(timer.currentTime.value).toBe(2995)
+    timer.startTimer()
+    expect(timer.endsAt.value).toBe(Date.now() + 2995 * 1000)
+  })
+
+  it('+30s com o timer correndo empurra o término', () => {
+    timer.startTimer()
+    const before = timer.endsAt.value!
+    timer.currentTime.value += 30
+    expect(timer.endsAt.value).toBe(before + 30_000)
+    vi.advanceTimersByTime(1000)
+    expect(timer.currentTime.value).toBe(3029)
+  })
+
+  it('reiniciar com o timer correndo continua correndo a partir da duração', () => {
+    timer.startTimer()
+    vi.advanceTimersByTime(10_000)
+    timer.resetTimer()
+    expect(timer.currentTime.value).toBe(3000)
+    expect(timer.interval.value).not.toBeNull()
+    expect(timer.endsAt.value).toBe(Date.now() + 3000 * 1000)
+  })
+
+  it('para sozinho em 00:00 mesmo sem nenhum timer na tela', () => {
+    scope.stop()
+    const { timers } = useTimerList()
+    timers.value[0]!.currentTime = 2
+    startEntry(timers.value[0]!)
+    vi.advanceTimersByTime(3000)
+    expect(timers.value[0]!.currentTime).toBe(0)
+    expect(timers.value[0]!.interval).toBeNull()
+    expect(timers.value[0]!.endsAt).toBeNull()
   })
 })

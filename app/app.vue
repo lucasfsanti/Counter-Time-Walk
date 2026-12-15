@@ -131,6 +131,9 @@ useHead({
 
 const config = useRuntimeConfig()
 
+// Timers salvos no navegador e iguais em todas as abas e janelas.
+useTimerSync({ storageKey: 'time-walk:timers:v1' })
+
 const { addTimer } = useTimerList()
 
 const { isOpen, isSupported, openPiP, closePiP } = usePiP()

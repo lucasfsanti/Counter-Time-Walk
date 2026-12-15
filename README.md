@@ -91,6 +91,23 @@ destaques, botões em pílula e blocos com borda grossa e sombra sólida. Tema �
 - Para mudar cores ou botões, mude no `counter-components` (não copie aqui). O visual do timer fica nas classes
   `timer-*` de `Timer.vue`, que o pareador ajusta nas próprias páginas.
 
+## Contagem pelo horário de término
+
+Enquanto um timer corre, o Time Walk guarda só o horário em que ele acaba (`endsAt`); o que falta é calculado pelo
+relógio a cada redesenho. Por isso:
+
+- a contagem não atrasa quando o navegador desacelera uma aba em segundo plano ou o computador hiberna;
+- os timers ficam salvos no navegador (`localStorage`, chave `time-walk:timers:v1`): recarregar ou fechar e abrir a
+  página traz de volta os mesmos timers, correndo ou pausados. Um timer que acabou com a página fechada volta em
+  00:00, sem tocar o alarme;
+- abas e janelas abertas no mesmo endereço mostram os mesmos timers. Iniciar, pausar, somar tempo, renomear, criar ou
+  apagar um timer numa delas aparece nas outras na hora (evento `storage` do navegador, sem internet).
+
+O texto salvo não muda a cada segundo: só quando alguém mexe nos timers. As regras ficam em `app/utils/timerState.ts`
+(funções puras, também usadas para montar o estado do timer no formato do telão) e a sincronização em
+`app/composables/useTimerSync.ts`. Ela não liga sozinha: o `app.vue` do Time Walk chama
+`useTimerSync({ storageKey: 'time-walk:timers:v1' })` e cada app que usa o Time Walk como layer chama com a sua chave.
+
 ## Uso nos pareadores
 
 O Time Walk é também o pacote `@countergamehouse/time-walk`, uma layer Nuxt. Os pareadores o instalam pelo npm,
@@ -106,5 +123,8 @@ apontando para uma tag do GitHub, e o carregam com `extends`:
 extends: ['@countergamehouse/components', '@countergamehouse/time-walk']
 ```
 
-O que o Time Walk registra globalmente (atalhos, CSS, plugins, páginas) também vale no pareador. O `@countergamehouse/components`
+O que o Time Walk registra globalmente (atalhos, CSS, plugins, páginas) também vale no pareador. Para manter o timer
+igual entre a janela do organizador e o telão, o pareador chama `useTimerSync` com a própria chave. Mexa nos timers
+pelos controles de `useTimer` (`startTimer`, `stopTimer`, `resetTimer` e o `currentTime`, que empurra o término se o
+timer estiver correndo), não direto nos campos da lista. O `@countergamehouse/components`
 e os módulos do Nuxt são `peerDependencies`: quem usa o Time Walk instala uma vez só.

@@ -1,5 +1,5 @@
 import { computed, watch } from 'vue'
-import { useTimerList } from './useTimerList'
+import { setRemaining, startEntry, stopEntry, useTimerList } from './useTimerList'
 import { useSound } from './useSound'
 
 const DEFAULT_DURATION = 50 * 60
@@ -10,10 +10,11 @@ export function useTimer(timerId: number) {
 
   const entry = computed(() => timers.value.find(t => t.timerId === timerId)!)
 
+  /** Segundos que faltam. Mudar com o timer correndo empurra o horário de término. */
   const currentTime = computed({
     get: () => entry.value.currentTime,
     set: (v: number) => {
-      entry.value.currentTime = v
+      setRemaining(entry.value, Math.max(0, Math.round(v)))
       if (v > 0) entry.value.isAlarming = false
     },
   })
@@ -30,6 +31,8 @@ export function useTimer(timerId: number) {
 
   const interval = computed(() => entry.value.interval)
   const isAlarming = computed(() => entry.value.isAlarming)
+  /** Horário de término (ms) enquanto corre; `null` parado. */
+  const endsAt = computed(() => entry.value.endsAt)
 
   const name = computed({
     get: () => entry.value.name,
@@ -47,26 +50,21 @@ export function useTimer(timerId: number) {
     }
   }, { immediate: true, flush: 'sync' })
 
+  /** Começa a contagem. Em 00:00 só silencia o alarme. */
   function startTimer() {
-    if (entry.value.interval === null) {
-      entry.value.isAlarming = false
-      entry.value.interval = setInterval(() => {
-        entry.value.currentTime--
-      }, 1000)
-    }
+    if (entry.value.interval !== null) return
+    entry.value.isAlarming = false
+    if (entry.value.currentTime > 0) startEntry(entry.value)
   }
 
   function stopTimer() {
-    if (entry.value.interval !== null) {
-      clearInterval(entry.value.interval)
-      entry.value.interval = null
-    }
+    if (entry.value.interval !== null) stopEntry(entry.value)
   }
 
   function resetTimer() {
-    entry.value.currentTime = entry.value.duration ?? DEFAULT_DURATION
+    setRemaining(entry.value, entry.value.duration ?? DEFAULT_DURATION)
     entry.value.isAlarming = false
   }
 
-  return { currentTime, minutes, seconds, interval, isAlarming, name, startTimer, stopTimer, resetTimer }
+  return { currentTime, minutes, seconds, interval, endsAt, isAlarming, name, startTimer, stopTimer, resetTimer }
 }
