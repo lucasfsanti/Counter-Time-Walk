@@ -82,12 +82,29 @@ O Time Walk usa a mesma identidade do [Pareador Commander](https://github.com/lu
 Ligas da Counter Game House: fundo Roxo Magia com a estampa C, barra Dark no topo e no rodapé, Amarelo Energia nos
 destaques, botões em pílula e blocos com borda grossa e sombra sólida. Tema único, sem alternar para o escuro.
 
-- Fontes: Anton no relógio e nos títulos, Jost no texto e Montserrat nos números pequenos. Vêm do npm
-  (`@fontsource`) e entram no build, então funcionam sem internet.
-- Ícones: empacotados no build (`icon.clientBundle` no `nuxt.config.ts`), também para funcionar offline.
+- A identidade (fontes, cores, tema dos componentes do Nuxt UI, imagens da marca, ícones empacotados) vem do layer
+  [`@countergamehouse/components`](https://github.com/lucasfsanti/counter-components), o mesmo dos pareadores e do
+  telão. Fontes e ícones entram no build, então funcionam sem internet.
 - Cada timer é um bloco escuro. O primeiro usa o Amarelo Energia e os seguintes alternam tons claros das cores da
   identidade (`app/utils/colorPalettes.js`). Com um timer só, o relógio ocupa a tela (cabe em 1366×768 sem rolar);
   com três ou mais, cabem três por linha.
-- Tokens e componentes ficam em `app/assets/css/main.css` e `app/app.config.ts`. Quando o Time Walk entra como
-  layer no pareador, esses dois arquivos também valem lá, por isso usam os mesmos valores do pareador. O visual do
-  timer fica nas classes `timer-*` de `Timer.vue`, que o pareador ajusta nas próprias páginas.
+- Para mudar cores ou botões, mude no `counter-components` (não copie aqui). O visual do timer fica nas classes
+  `timer-*` de `Timer.vue`, que o pareador ajusta nas próprias páginas.
+
+## Uso nos pareadores
+
+O Time Walk é também o pacote `@countergamehouse/time-walk`, uma layer Nuxt. Os pareadores o instalam pelo npm,
+apontando para uma tag do GitHub, e o carregam com `extends`:
+
+```jsonc
+// package.json
+"@countergamehouse/time-walk": "git+https://github.com/lucasfsanti/Counter-Time-Walk.git#v0.1.0"
+```
+
+```ts
+// nuxt.config.ts
+extends: ['@countergamehouse/components', '@countergamehouse/time-walk']
+```
+
+O que o Time Walk registra globalmente (atalhos, CSS, plugins, páginas) também vale no pareador. O `@countergamehouse/components`
+e os módulos do Nuxt são `peerDependencies`: quem usa o Time Walk instala uma vez só.

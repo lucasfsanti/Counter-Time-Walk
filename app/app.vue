@@ -113,8 +113,8 @@
 </template>
 
 <script setup lang="ts">
-import iconeC from '~/assets/img/brand/icone-c.png'
-import submarca from '~/assets/img/brand/submarca-escura.png'
+import iconeC from '@countergamehouse/components/app/assets/img/brand/icone-c.png'
+import submarca from '@countergamehouse/components/app/assets/img/brand/submarca-escura.png'
 
 useHead({
   meta: [

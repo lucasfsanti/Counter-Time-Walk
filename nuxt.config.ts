@@ -1,6 +1,12 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+// O Time Walk roda sozinho (timer.countergamehouse.com.br) e também entra nos
+// pareadores como layer, pelo npm: extends: ['@countergamehouse/time-walk'].
+// A identidade visual (fontes, cores, tema do Nuxt UI, imagens da marca, tema
+// claro, ícones internos do Nuxt UI) vem do layer @countergamehouse/components.
 import pkg from './package.json';
 export default defineNuxtConfig({
+  extends: ['@countergamehouse/components'],
+
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
@@ -12,30 +18,34 @@ export default defineNuxtConfig({
     '@nuxt/fonts',
   ],
 
-  // Tema único, como no Pareador Commander e nas Ligas da Counter (sem alternar claro/escuro).
-  colorMode: { preference: 'light', fallback: 'light', storageKey: 'time-walk-color-mode' },
+  // Tema claro único (vem do layer de identidade); só a chave do navegador é do Time Walk.
+  colorMode: { storageKey: 'time-walk-color-mode' },
 
-  // As fontes (Anton, Jost, Montserrat) vêm do npm via @fontsource e entram no
-  // build; nenhum provedor externo é consultado (o timer precisa rodar offline).
-  fonts: {
-    providers: { google: false, googleicons: false, bunny: false, fontshare: false, fontsource: false, adobe: false },
-  },
-
-  // Empacota os ícones no build para funcionar sem internet no local do evento.
+  // Ícones do timer, empacotados no build para funcionar sem internet. Ficam
+  // listados porque, quando o Time Walk vem do npm, o scan do app não olha
+  // dentro do node_modules. Ícone novo no Time Walk entra aqui também.
   icon: {
     clientBundle: {
-      scan: true,
-      sizeLimitKb: 256,
-      // Ícones internos do Nuxt UI (não aparecem no código do app).
-      icons: ['lucide:x', 'lucide:loader-circle'],
+      icons: [
+        'ic:round-add',
+        'ic:round-delete',
+        'ic:round-keyboard',
+        'ic:round-minus',
+        'ic:round-picture-in-picture-alt',
+        'ic:round-play-arrow',
+        'ic:round-replay',
+        'ic:round-volume-off',
+        'ic:round-volume-up',
+        'material-symbols:pause-rounded',
+      ],
     },
   },
+
   runtimeConfig: {
     public: {
       version: pkg.version,
     },
   },
-  css: ['~/assets/css/main.css'],
 
   app: {
     head: {
