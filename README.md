@@ -128,3 +128,10 @@ igual entre a janela do organizador e o telão, o pareador chama `useTimerSync` 
 pelos controles de `useTimer` (`startTimer`, `stopTimer`, `resetTimer` e o `currentTime`, que empurra o término se o
 timer estiver correndo), não direto nos campos da lista. O `@countergamehouse/components`
 e os módulos do Nuxt são `peerDependencies`: quem usa o Time Walk instala uma vez só.
+
+## Versões
+
+A cada merge na `master`, a Action `Release` (`.github/workflows/release.yml`) cria a tag `vX.Y.Z` e a release do
+GitHub, com as notas dos PRs. A versão é a do `package.json` quando ela for maior que a última tag; senão, a última
+tag com o último número + 1 (ex.: `v0.3.0` → `v0.3.1`). Para uma versão com novidade (número do meio), troque a
+`version` do `package.json` no próprio PR. Os apps passam a usar a versão nova trocando o `#vX.Y.Z` no `package.json`.
