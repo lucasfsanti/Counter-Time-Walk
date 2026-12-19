@@ -72,3 +72,23 @@ describe('toFeedState', () => {
     expect(toFeedState(base, 1000)).toEqual({ label: 'Rodada 1', durationS: 3000, running: false, remainingS: 3000, sentAt: 1000 })
   })
 })
+
+describe('modo crescente', () => {
+  it('elapsedSeconds arredonda para baixo e nunca fica negativo', async () => {
+    const { elapsedSeconds, shownSeconds } = await import('../../app/utils/timerState')
+    expect(elapsedSeconds(10_000, 10_000)).toBe(0)
+    expect(elapsedSeconds(10_000, 10_999)).toBe(0)
+    expect(elapsedSeconds(10_000, 11_000)).toBe(1)
+    expect(elapsedSeconds(10_000, 0)).toBe(0)
+    expect(shownSeconds(10_000, 4000, false)).toBe(6)
+    expect(shownSeconds(10_000, 14_000, true)).toBe(4)
+  })
+
+  it('countUp entra na sincronização e no estado do telão', () => {
+    const t = { ...base, countUp: true, currentTime: 0, endsAt: 1000 }
+    expect(toSyncedTimer(t)).toEqual({ timerId: 0, name: 'Rodada 1', countUp: true, running: true, endsAt: 1000 })
+    expect(parseTimers(serializeTimers([t]))!.timers[0]).toEqual({ timerId: 0, name: 'Rodada 1', countUp: true, running: true, endsAt: 1000 })
+    expect(toFeedState(t, 5000).countUp).toBe(true)
+    expect(toSyncedTimer(base).countUp).toBeUndefined()
+  })
+})

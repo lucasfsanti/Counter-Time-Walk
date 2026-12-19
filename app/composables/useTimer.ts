@@ -42,7 +42,8 @@ export function useTimer(timerId: number) {
   })
 
   watch(() => entry.value?.currentTime, (value) => {
-    if (value === undefined || value > 0) return
+    // Modo crescente: não acaba nem toca alarme.
+    if (value === undefined || value > 0 || entry.value.countUp) return
     stopTimer()
     if (!entry.value.isAlarming) {
       entry.value.isAlarming = true
@@ -50,11 +51,11 @@ export function useTimer(timerId: number) {
     }
   }, { immediate: true, flush: 'sync' })
 
-  /** Começa a contagem. Em 00:00 só silencia o alarme. */
+  /** Começa a contagem. Em 00:00 só silencia o alarme (no modo crescente, começa de 00:00). */
   function startTimer() {
     if (entry.value.interval !== null) return
     entry.value.isAlarming = false
-    if (entry.value.currentTime > 0) startEntry(entry.value)
+    if (entry.value.currentTime > 0 || entry.value.countUp) startEntry(entry.value)
   }
 
   function stopTimer() {
@@ -62,7 +63,7 @@ export function useTimer(timerId: number) {
   }
 
   function resetTimer() {
-    setRemaining(entry.value, entry.value.duration ?? DEFAULT_DURATION)
+    setRemaining(entry.value, entry.value.countUp ? 0 : entry.value.duration ?? DEFAULT_DURATION)
     entry.value.isAlarming = false
   }
 

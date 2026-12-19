@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { getColorPalette } from '../utils/colorPalettes.js'
-import { remainingSeconds, type SyncedTimer } from '../utils/timerState'
+import { shownSeconds, type SyncedTimer } from '../utils/timerState'
 
 const DEFAULT_DURATION = 50 * 60
 /** Intervalo do relógio na tela. A contagem vem do horário de término, então ele só define a fluidez. */
@@ -15,12 +15,14 @@ interface ColorPalette {
 export interface TimerEntry {
   timerId: number
   palette: ColorPalette
-  /** Segundos que faltam, como aparecem na tela. Enquanto corre, sai de `endsAt`. */
+  /** Segundos que faltam (no modo crescente, os que já passaram), como aparecem na tela. Enquanto corre, sai de `endsAt`. */
   currentTime: number
   /** Relógio da tela: diferente de `null` enquanto o timer corre. */
   interval: ReturnType<typeof setInterval> | null
-  /** Horário de término (ms desde 1970) enquanto corre; `null` parado. */
+  /** Horário de término (ms desde 1970) enquanto corre; `null` parado. No modo crescente, o instante em que marcava 00:00. */
   endsAt: number | null
+  /** Conta para cima a partir de 00:00, sem limite e sem alarme (ex.: rodadas sem tempo). */
+  countUp?: boolean
   isAlarming: boolean
   name: string
   /** Duração (s) usada pelo reset. Permite que apps que usam o Time Walk como layer definam o tempo da rodada. */
@@ -40,10 +42,10 @@ function newEntry(timerId: number, duration = DEFAULT_DURATION, name = ''): Time
 
 const timers = ref<TimerEntry[]>([newEntry(0)])
 
-/** Acerta `currentTime` pelo horário de término. */
+/** Acerta `currentTime` pelo horário de término (ou de início, no modo crescente). */
 function tick(entry: TimerEntry) {
   if (entry.endsAt === null) return
-  const left = remainingSeconds(entry.endsAt, Date.now())
+  const left = shownSeconds(entry.endsAt, Date.now(), entry.countUp)
   if (left !== entry.currentTime) entry.currentTime = left
 }
 
@@ -60,7 +62,7 @@ export function startEntry(entry: TimerEntry, endsAt?: number) {
     }
     return
   }
-  entry.endsAt = endsAt ?? Date.now() + entry.currentTime * 1000
+  entry.endsAt = endsAt ?? (entry.countUp ? Date.now() - entry.currentTime * 1000 : Date.now() + entry.currentTime * 1000)
   // A entrada pode estar dentro de um proxy reativo: o intervalo busca a versão atual.
   const id = entry.timerId
   entry.interval = setInterval(() => {
@@ -68,7 +70,7 @@ export function startEntry(entry: TimerEntry, endsAt?: number) {
     if (!current) return
     tick(current)
     // Sem nenhum <Timer> na tela ninguém para a contagem em 00:00: para aqui.
-    if (current.currentTime === 0 && current.interval !== null) stopEntry(current)
+    if (!current.countUp && current.currentTime === 0 && current.interval !== null) stopEntry(current)
   }, TICK_MS)
   tick(entry)
 }
@@ -83,9 +85,9 @@ export function stopEntry(entry: TimerEntry) {
   entry.endsAt = null
 }
 
-/** Muda o que falta. Correndo, empurra o horário de término junto. */
+/** Muda o que falta (ou o que passou, no modo crescente). Correndo, empurra o horário de término (ou de início) junto. */
 export function setRemaining(entry: TimerEntry, seconds: number) {
-  if (entry.endsAt !== null) entry.endsAt += (seconds - entry.currentTime) * 1000
+  if (entry.endsAt !== null) entry.endsAt += (entry.countUp ? -1 : 1) * (seconds - entry.currentTime) * 1000
   entry.currentTime = seconds
 }
 
@@ -135,9 +137,19 @@ export function applySyncedTimers(list: readonly SyncedTimer[], options: { quiet
     const e = timers.value.find(t => t.timerId === s.timerId)!
     if (e.name !== s.name) e.name = s.name
     if (s.duration !== undefined && e.duration !== s.duration) e.duration = s.duration
+    const countUp = s.countUp === true
+    if (!!e.countUp !== countUp) {
+      // Mudou de modo: o horário guardado mudou de sentido.
+      if (e.interval !== null) {
+        clearInterval(e.interval)
+        e.interval = null
+      }
+      e.endsAt = null
+      e.countUp = countUp
+    }
 
-    const left = s.running && s.endsAt !== undefined ? remainingSeconds(s.endsAt, now) : (s.remainingS ?? 0)
-    if (s.running && left > 0) {
+    const left = s.running && s.endsAt !== undefined ? shownSeconds(s.endsAt, now, countUp) : (s.remainingS ?? 0)
+    if (s.running && (left > 0 || countUp)) {
       e.isAlarming = false
       if (e.interval === null) e.currentTime = left
       startEntry(e, s.endsAt)
@@ -148,7 +160,7 @@ export function applySyncedTimers(list: readonly SyncedTimer[], options: { quiet
       e.interval = null
     }
     e.endsAt = null
-    if (left > 0) e.isAlarming = false
+    if (left > 0 || countUp) e.isAlarming = false
     else if (options.quiet) e.isAlarming = true
     e.currentTime = left
   }
