@@ -108,6 +108,13 @@ O texto salvo não muda a cada segundo: só quando alguém mexe nos timers. As r
 `app/composables/useTimerSync.ts`. Ela não liga sozinha: o `app.vue` do Time Walk chama
 `useTimerSync({ storageKey: 'time-walk:timers:v1' })` e cada app que usa o Time Walk como layer chama com a sua chave.
 
+### Modo crescente (sem limite)
+
+Um timer com `countUp: true` (na entrada da lista) começa de 00:00 e conta para cima, sem limite e sem alarme. Correndo,
+`endsAt` guarda o instante em que ele marcava 00:00; parado, `currentTime` guarda o tempo que já passou. +/− tempo
+somam ou tiram do tempo passado e o reset volta para 00:00. O modo entra na sincronização e no estado do telão
+(`countUp`). O app sozinho não tem botão para ele: é para os pareadores (ex.: Playoffs do Commander, sem tempo de rodada).
+
 ## Uso nos pareadores
 
 O Time Walk é também o pacote `@countergamehouse/time-walk`, uma layer Nuxt. Os pareadores o instalam pelo npm,

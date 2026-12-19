@@ -13,16 +13,32 @@ export function remainingSeconds(endsAt: number, now: number): number {
   return Math.max(0, Math.ceil((endsAt - now) / 1000))
 }
 
+/** Modo crescente: segundos inteiros desde `zeroAt` (quando a contagem marcava 00:00), nunca negativos. */
+export function elapsedSeconds(zeroAt: number, now: number): number {
+  return Math.max(0, Math.floor((now - zeroAt) / 1000))
+}
+
+/**
+ * O que a tela mostra, pelo relógio: no modo normal, o que falta até `endsAt`;
+ * no crescente (`countUp`), o tempo desde `endsAt`, que aí guarda o instante em
+ * que a contagem marcava 00:00.
+ */
+export function shownSeconds(endsAt: number, now: number, countUp = false): number {
+  return countUp ? elapsedSeconds(endsAt, now) : remainingSeconds(endsAt, now)
+}
+
 /** O que outra janela precisa para mostrar o mesmo timer. */
 export interface SyncedTimer {
   timerId: number
   name: string
   /** Duração (s) para onde o reset volta, quando definida. */
   duration?: number
+  /** Conta para cima a partir de 00:00, sem limite (sem alarme). */
+  countUp?: true
   running: boolean
-  /** Correndo: horário de término. */
+  /** Correndo: horário de término (no modo crescente, o instante em que marcava 00:00). */
   endsAt?: number
-  /** Parado: segundos que faltam. */
+  /** Parado: segundos que faltam (no modo crescente, os que já passaram). */
   remainingS?: number
 }
 
@@ -36,6 +52,7 @@ export interface TimerLike {
   timerId: number
   name: string
   duration?: number
+  countUp?: boolean
   currentTime: number
   endsAt: number | null
 }
@@ -43,6 +60,7 @@ export interface TimerLike {
 export function toSyncedTimer(t: TimerLike): SyncedTimer {
   const base: SyncedTimer = { timerId: t.timerId, name: t.name, running: t.endsAt !== null }
   if (t.duration !== undefined) base.duration = t.duration
+  if (t.countUp) base.countUp = true
   if (t.endsAt !== null) base.endsAt = t.endsAt
   else base.remainingS = t.currentTime
   return base
@@ -88,6 +106,7 @@ export function parseTimers(raw: string | null | undefined): SyncedTimers | null
       running,
     }
     if (isFiniteNumber(t.duration) && t.duration >= 0) timer.duration = Math.round(t.duration)
+    if (t.countUp === true) timer.countUp = true
     if (running) timer.endsAt = t.endsAt as number
     else timer.remainingS = isFiniteNumber(t.remainingS) ? Math.max(0, Math.round(t.remainingS)) : (timer.duration ?? 0)
     seen.add(t.timerId)
@@ -103,6 +122,8 @@ export function parseTimers(raw: string | null | undefined): SyncedTimers | null
 export interface TimerFeedState {
   label: string
   durationS: number
+  /** Conta para cima a partir de 00:00, sem limite (`endsAt` = instante em que marcava 00:00). */
+  countUp?: true
   running: boolean
   endsAt?: number
   remainingS?: number
@@ -117,6 +138,7 @@ export function toFeedState(t: TimerLike, now: number, fallbackDurationS = 50 * 
     running: synced.running,
     sentAt: now,
   }
+  if (synced.countUp) state.countUp = true
   if (synced.endsAt !== undefined) state.endsAt = synced.endsAt
   if (synced.remainingS !== undefined) state.remainingS = synced.remainingS
   return state

@@ -234,3 +234,65 @@ describe('useTimer pelo horário de término', () => {
     expect(timers.value[0]!.endsAt).toBeNull()
   })
 })
+
+describe('useTimer no modo crescente (sem limite)', () => {
+  let scope: ReturnType<typeof effectScope>
+  let timer: ReturnType<typeof useTimer>
+
+  beforeEach(() => {
+    _resetForTesting()
+    soundMock.playAlarm.mockClear()
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-15T12:00:00Z'))
+    const { timers } = useTimerList()
+    timers.value[0]!.countUp = true
+    timers.value[0]!.currentTime = 0
+    scope = effectScope()
+    scope.run(() => {
+      timer = useTimer(0)
+    })
+  })
+
+  afterEach(() => {
+    scope.stop()
+    vi.useRealTimers()
+  })
+
+  it('começa de 00:00 e conta para cima, sem parar nem tocar alarme', () => {
+    timer.startTimer()
+    expect(timer.interval.value).not.toBeNull()
+    expect(timer.endsAt.value).toBe(Date.now())
+    vi.advanceTimersByTime(65_000)
+    expect(timer.minutes.value).toBe('01')
+    expect(timer.seconds.value).toBe('05')
+    // Passa de qualquer duração: 3 horas depois continua correndo.
+    vi.setSystemTime(Date.now() + 3 * 3600 * 1000)
+    vi.advanceTimersByTime(250)
+    expect(timer.currentTime.value).toBe(65 + 3 * 3600)
+    expect(timer.interval.value).not.toBeNull()
+    expect(soundMock.playAlarm).not.toHaveBeenCalled()
+  })
+
+  it('pausar e continuar mantém o tempo que passou', () => {
+    timer.startTimer()
+    vi.advanceTimersByTime(10_000)
+    timer.stopTimer()
+    vi.advanceTimersByTime(60_000)
+    expect(timer.currentTime.value).toBe(10)
+    timer.startTimer()
+    vi.advanceTimersByTime(5000)
+    expect(timer.currentTime.value).toBe(15)
+  })
+
+  it('+1 min correndo soma ao tempo; reiniciar volta para 00:00', () => {
+    timer.startTimer()
+    vi.advanceTimersByTime(10_000)
+    timer.currentTime.value += 60
+    vi.advanceTimersByTime(1000)
+    expect(timer.currentTime.value).toBe(71)
+    timer.resetTimer()
+    expect(timer.currentTime.value).toBe(0)
+    vi.advanceTimersByTime(2000)
+    expect(timer.currentTime.value).toBe(2)
+  })
+})

@@ -107,6 +107,20 @@ describe('useTimerSync', () => {
     expect(soundMock.playAlarm).not.toHaveBeenCalled()
   })
 
+  it('modo crescente: volta contando a partir de quando marcava 00:00, sem tocar alarme', () => {
+    const now = Date.now()
+    storage.setItem(KEY, JSON.stringify({ v: 1, timers: [{ timerId: 0, name: 'Finais', countUp: true, running: true, endsAt: now - 125_000 }] }))
+    start()
+    scope.run(() => useTimer(0))
+    const t = useTimerList().timers.value[0]!
+    expect(t.countUp).toBe(true)
+    expect(t.currentTime).toBe(125)
+    expect(t.interval).not.toBeNull()
+    vi.advanceTimersByTime(5000)
+    expect(t.currentTime).toBe(130)
+    expect(t.isAlarming).toBe(false)
+  })
+
   it('grava quando alguém mexe, mas não a cada segundo da contagem', async () => {
     start()
     let timer!: ReturnType<typeof useTimer>
